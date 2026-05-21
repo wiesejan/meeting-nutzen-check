@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting-Nutzen-Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #05456B 0%, #BCD4E2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #05456B 0%, #BCD4E2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .meeting-info {
+            background: #EDF3F7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .meeting-info input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #BCD4E2;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .meeting-info label {
+            font-weight: 600;
+            color: #05456B;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .meeting-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .question-card {
+            background: #fff;
+            border: 2px solid #EDF3F7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-card.active {
+            border-color: #05456B;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .question-card h3 {
+            color: #05456B;
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .question-number {
+            background: #05456B;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .option-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 20px;
+            border: 2px solid #EDF3F7;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .option-btn:hover {
+            border-color: #05456B;
+            background: #EDF3F7;
+        }
+        
+        .option-btn.selected {
+            background: #05456B;
+            color: white;
+            border-color: #05456B;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.attend {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .result.decline {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .result.optimize {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .result h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        
+        .result p {
+            font-weight: normal;
+            line-height: 1.6;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #043954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #BCD4E2;
+            color: #05456B;
+        }
+        
+        .btn-secondary:hover {
+            background: #A9C4D7;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .note {
+            background: #EDF3F7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #05456B;
+            border-left: 4px solid #05456B;
+        }
+        
+        .history {
+            margin-top: 30px;
+            padding: 20px;
+            background: #EDF3F7;
+            border-radius: 8px;
+        }
+        
+        .history h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .history-item strong {
+            color: #05456B;
+        }
+        
+        .export-btn {
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Meeting-Nutzen-Check</h1>
+            <p>Strukturierter Entscheidungsbaum zur Optimierung Ihrer Meeting-Last</p>
+        </div>
+        
+        <div class="content">
+            <div class="meeting-info">
+                <label>Meeting-Name:</label>
+                <input type="text" id="meetingName" placeholder="z.B. Wöchentliches Statusmeeting">
+                
+                <div class="meeting-info-grid">
+                    <div>
+                        <label>Datum/Uhrzeit:</label>
+                        <input type="text" id="meetingDate" placeholder="z.B. Montags, 10:00 Uhr">
+                    </div>
+                    <div>
+                        <label>Dauer:</label>
+                        <input type="text" id="meetingDuration" placeholder="z.B. 60 Min">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="questionnaire">
+                <!-- Questions will be inserted here by JavaScript -->
+            </div>
+            
+            <div class="result" id="result">
+                <!-- Result will be shown here -->
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-secondary" onclick="resetCheck()">Neuer Check</button>
+                <button class="btn btn-primary" onclick="exportResults()">Ergebnisse exportieren</button>
+            </div>
+            
+            <div class="history hidden" id="history">
+                <h3>📋 Geprüfte Meetings</h3>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const questions = [
+            {
+                id: 'recurring',
+                text: 'Ist es ein wiederkehrender Regeltermin?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'recurring_contribution',
+                    'Nein': 'right_person'
+                }
+            },
+            {
+                id: 'recurring_contribution',
+                text: 'Habe ich in den letzten 3 Terminen aktiv beigetragen?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'recurring_necessary',
+                    'Nein': 'recurring_relevant'
+                }
+            },
+            {
+                id: 'recurring_relevant',
+                text: 'War der Inhalt für meine Arbeit in den letzten 3 Terminen relevant?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'recurring_sporadic',
+                    'Nein': 'result_decline_permanent'
+                }
+            },
+            {
+                id: 'recurring_sporadic',
+                text: 'Könnte ich sporadisch teilnehmen statt jedes Mal?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'result_optimize_rhythm',
+                    'Nein': 'result_attend_recurring'
+                }
+            },
+            {
+                id: 'recurring_necessary',
+                text: 'Ist meine Teilnahme an JEDEM Termin zwingend nötig?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'result_attend_recurring',
+                    'Nein': 'result_optimize_flexible'
+                }
+            },
+            {
+                id: 'right_person',
+                text: 'Bin ich der richtige Teilnehmer für dieses Meeting?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'clear_goal',
+                    'Nein': 'result_decline_wrong_person'
+                }
+            },
+            {
+                id: 'clear_goal',
+                text: 'Ist das Ziel des Meetings klar definiert?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'active_participation',
+                    'Nein': 'result_decline_no_agenda'
+                }
+            },
+            {
+                id: 'active_participation',
+                text: 'Erfordert es meine aktive Mitarbeit oder Entscheidungen?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'alternative_format',
+                    'Nein': 'protocol_sufficient'
+                }
+            },
+            {
+                id: 'protocol_sufficient',
+                text: 'Reicht eine schriftliche Information oder ein Protokoll?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'result_decline_protocol',
+                    'Nein': 'alternative_format'
+                }
+            },
+            {
+                id: 'alternative_format',
+                text: 'Kann das Ziel auch per E-Mail, Chat oder asynchron erreicht werden?',
+                options: ['Ja', 'Nein'],
+                next: {
+                    'Ja': 'result_decline_alternative',
+                    'Nein': 'result_attend'
+                }
+            }
+        ];
+        
+        const results = {
+            result_attend: {
+                type: 'attend',
+                title: '✅ Teilnahme empfohlen',
+                message: 'Dieses Meeting erfüllt alle Kriterien für eine sinnvolle Teilnahme. Ihre Anwesenheit ist wertvoll und trägt zur Zielerreichung bei.'
+            },
+            result_attend_recurring: {
+                type: 'attend',
+                title: '✅ Regeltermin zusagen',
+                message: 'Dieser Regeltermin ist wichtig für Ihre Arbeit und erfordert Ihre regelmäßige Teilnahme. Behalten Sie den Termin bei.'
+            },
+            result_decline_permanent: {
+                type: 'decline',
+                title: '❌ Dauerhaft absagen',
+                message: 'Empfehlung: Sagen Sie diesen Regeltermin dauerhaft ab und bitten Sie um Protokollzusendung bei relevanten Themen.<br><br><strong>Formulierung:</strong> "Nach Prüfung meiner Prioritäten möchte ich künftig nicht mehr teilnehmen. Ich bleibe gerne über das Protokoll informiert."'
+            },
+            result_optimize_rhythm: {
+                type: 'optimize',
+                title: '⚡ Teilnahme-Rhythmus reduzieren',
+                message: 'Empfehlung: Reduzieren Sie Ihre Teilnahme (z.B. jeden 2. Termin oder nur monatlich statt wöchentlich).<br><br><strong>Formulierung:</strong> "Ich möchte künftig nur noch jeden 2. Termin wahrnehmen, um Kapazitäten zu fokussieren."'
+            },
+            result_optimize_flexible: {
+                type: 'optimize',
+                title: '⚡ Flexible Teilnahme',
+                message: 'Empfehlung: Nehmen Sie nur bei spezifisch relevanten Agendapunkten teil.<br><br><strong>Formulierung:</strong> "Könnten wir die Agenda vorab teilen? Dann kann ich gezielt bei den für mich relevanten Themen teilnehmen."'
+            },
+            result_decline_wrong_person: {
+                type: 'decline',
+                title: '❌ Absagen & Kollegen vorschlagen',
+                message: 'Empfehlung: Sagen Sie ab und schlagen Sie einen geeigneteren Kollegen vor.<br><br><strong>Formulierung:</strong> "Ich glaube, dass [Kollege X] aufgrund seiner Expertise besser geeignet ist für dieses Thema."'
+            },
+            result_decline_no_agenda: {
+                type: 'decline',
+                title: '❌ Absagen wegen fehlender Agenda',
+                message: 'Empfehlung: Bitten Sie zunächst um eine klare Agenda. Wenn diese nicht bereitgestellt wird, sagen Sie ab.<br><br><strong>Formulierung:</strong> "Ich benötige eine Agenda, um vorbereitet teilnehmen zu können. Ohne klares Ziel möchte ich absagen."'
+            },
+            result_decline_protocol: {
+                type: 'decline',
+                title: '❌ Absagen & Protokoll anfordern',
+                message: 'Empfehlung: Sagen Sie ab und bitten Sie um das Protokoll.<br><br><strong>Formulierung:</strong> "Da keine aktive Mitarbeit erforderlich ist, reicht mir das Protokoll. Bei Rückfragen bin ich verfügbar."'
+            },
+            result_decline_alternative: {
+                type: 'decline',
+                title: '❌ Alternative vorschlagen',
+                message: 'Empfehlung: Schlagen Sie eine asynchrone Alternative vor (E-Mail, Chat, Confluence).<br><br><strong>Formulierung:</strong> "Könnten wir das kurz per E-Mail/Chat klären? Das würde uns allen Zeit sparen."'
+            }
+        };
+        
+        let currentQuestion = 'recurring';
+        let answers = {};
+        let history = [];
+        
+        function renderQuestion(questionId) {
+            const question = questions.find(q => q.id === questionId);
+            if (!question) {
+                showResult(questionId);
+                return;
+            }
+            
+            const questionnaire = document.getElementById('questionnaire');
+            const questionNumber = Object.keys(answers).length + 1;
+            
+            const card = document.createElement('div');
+            card.className = 'question-card active';
+            card.innerHTML = `
+                <h3>
+                    <span class="question-number">${questionNumber}</span>
+                    ${question.text}
+                </h3>
+                <div class="options">
+                    ${question.options.map(option => `
+                        <button class="option-btn" onclick="selectAnswer('${questionId}', '${option}')">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            
+            questionnaire.appendChild(card);
+        }
+        
+        function selectAnswer(questionId, answer) {
+            answers[questionId] = answer;
+            
+            const cards = document.querySelectorAll('.question-card');
+            cards.forEach(card => card.classList.remove('active'));
+            
+            const currentCard = cards[cards.length - 1];
+            const buttons = currentCard.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.trim() === answer) {
+                    btn.classList.add('selected');
+                }
+                btn.disabled = true;
+            });
+            
+            const question = questions.find(q => q.id === questionId);
+            const nextQuestion = question.next[answer];
+            
+            setTimeout(() => {
+                renderQuestion(nextQuestion);
+            }, 300);
+        }
+        
+        function showResult(resultId) {
+            const result = results[resultId];
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.className = `result ${result.type} show`;
+            resultDiv.innerHTML = `
+                <h2>${result.title}</h2>
+                <p>${result.message}</p>
+            `;
+            
+            const meetingName = document.getElementById('meetingName').value || 'Unbenanntes Meeting';
+            const meetingDate = document.getElementById('meetingDate').value || 'Kein Datum';
+            const meetingDuration = document.getElementById('meetingDuration').value || 'Keine Angabe';
+            
+            history.push({
+                name: meetingName,
+                date: meetingDate,
+                duration: meetingDuration,
+                result: result.title,
+                timestamp: new Date().toLocaleString('de-DE')
+            });
+            
+            updateHistory();
+        }
+        
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length > 0) {
+                historyDiv.classList.remove('hidden');
+                historyList.innerHTML = history.map(item => `
+                    <div class="history-item">
+                        <strong>${item.name}</strong><br>
+                        ${item.date} | ${item.duration}<br>
+                        Ergebnis: ${item.result}<br>
+                        <small>Geprüft am: ${item.timestamp}</small>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function resetCheck() {
+            answers = {};
+            currentQuestion = 'recurring';
+            document.getElementById('questionnaire').innerHTML = '';
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('meetingName').value = '';
+            document.getElementById('meetingDate').value = '';
+            document.getElementById('meetingDuration').value = '';
+            renderQuestion('recurring');
+        }
+        
+        function exportResults() {
+            let exportText = '=== MEETING-NUTZEN-CHECK ERGEBNISSE ===\n\n';
+            
+            history.forEach((item, index) => {
+                exportText += `Meeting ${index + 1}:\n`;
+                exportText += `Name: ${item.name}\n`;
+                exportText += `Datum: ${item.date}\n`;
+                exportText += `Dauer: ${item.duration}\n`;
+                exportText += `Ergebnis: ${item.result}\n`;
+                exportText += `Geprüft: ${item.timestamp}\n`;
+                exportText += `\n${'-'.repeat(50)}\n\n`;
+            });
+            
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Meeting-Check_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Initialize
+        renderQuestion('recurring');
+    </script>
+</body>
+</html>
+
+
+
+
